@@ -1,8 +1,8 @@
 name: world_time
-description: "A minimal monochrome world clock app with precision time zones, daylight tracking, and an interactive vector map."
+description: "A minimal monochrome world clock, alarm, stopwatch, count-up & countdown timer app in English & Persian with an interactive offline vector map."
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 2.0.0+2
 
 environment:
   sdk: ^3.14.0
@@ -39,4 +39,14 @@ flutter:
         - asset: assets/fonts/Inter-600.ttf
           weight: 600
         - asset: assets/fonts/Inter-700.ttf
+          weight: 700
+    - family: Vazirmatn
+      fonts:
+        - asset: assets/fonts/Vazirmatn-400.ttf
+          weight: 400
+        - asset: assets/fonts/Vazirmatn-500.ttf
+          weight: 500
+        - asset: assets/fonts/Vazirmatn-600.ttf
+          weight: 600
+        - asset: assets/fonts/Vazirmatn-700.ttf
           weight: 700

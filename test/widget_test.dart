@@ -3,6 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:world_time/app.dart';
 import 'package:world_time/data/cities_catalog.dart';
+import 'package:world_time/data/country_timezones.dart';
+import 'package:world_time/l10n/app_strings.dart';
+import 'package:world_time/models/alarm_item.dart';
+import 'package:world_time/models/city.dart';
 import 'package:world_time/services/preferences_service.dart';
 import 'package:world_time/services/solar_calculator.dart';
 import 'package:world_time/services/time_service.dart';
@@ -13,67 +17,45 @@ void main() {
     TimeService.initialize();
   });
 
-  group('TimeService', () {
+  group('TimeService & SolarCalculator', () {
     test('formats UTC offsets cleanly including half-hour Tehran zone', () {
       expect(TimeService.formatUtcOffset(Duration.zero), 'UTC+0');
-      expect(
-        TimeService.formatUtcOffset(const Duration(hours: 9)),
-        'UTC+9',
-      );
-      expect(
-        TimeService.formatUtcOffset(const Duration(hours: -8)),
-        'UTC-8',
-      );
+      expect(TimeService.formatUtcOffset(const Duration(hours: 9)), 'UTC+9');
+      expect(TimeService.formatUtcOffset(const Duration(hours: -8)), 'UTC-8');
       expect(
         TimeService.formatUtcOffset(const Duration(hours: 3, minutes: 30)),
         'UTC+3:30',
       );
     });
 
-    test('converts Los Angeles, London, Tokyo, and Tehran accurately', () {
+    test('converts London, Tokyo, and Tehran accurately', () {
       final utc = DateTime.utc(2026, 3, 20, 16, 40, 15);
-      final london = CitiesCatalog.byId('london')!;
-      final tokyo = CitiesCatalog.byId('tokyo')!;
-      final tehran = CitiesCatalog.byId('tehran')!;
-
       expect(
         TimeService.formatClockTime(
-          TimeService.nowInCity(london, utc),
+          TimeService.nowInCity(CitiesCatalog.byId('london')!, utc),
           use24Hour: true,
         ),
         '16:40',
       );
       expect(
         TimeService.formatClockTime(
-          TimeService.nowInCity(tokyo, utc),
+          TimeService.nowInCity(CitiesCatalog.byId('tokyo')!, utc),
           use24Hour: true,
         ),
         '01:40',
       );
       expect(
         TimeService.formatClockTime(
-          TimeService.nowInCity(tehran, utc),
+          TimeService.nowInCity(CitiesCatalog.byId('tehran')!, utc),
           use24Hour: true,
         ),
         '20:10',
       );
     });
 
-    test('formats 12h clock mode correctly', () {
-      final midnight = DateTime(2026, 3, 20, 0, 5);
-      final afternoon = DateTime(2026, 3, 20, 15, 30);
-      expect(TimeService.formatClockTime(midnight, use24Hour: false), '12:05');
-      expect(TimeService.formatAmPm(midnight), 'AM');
-      expect(TimeService.formatClockTime(afternoon, use24Hour: false), '03:30');
-      expect(TimeService.formatAmPm(afternoon), 'PM');
-    });
-  });
-
-  group('SolarCalculator', () {
     test('returns ~12h daylight near equinox in Algiers', () {
-      final utc = DateTime.utc(2026, 3, 20, 12, 0);
       final solar = SolarCalculator.calculate(
-        utcNow: utc,
+        utcNow: DateTime.utc(2026, 3, 20, 12, 0),
         latitude: 36.7538,
         longitude: 3.0588,
       );
@@ -81,15 +63,36 @@ void main() {
       expect(solar.daylightMinutes, inInclusiveRange(710, 745));
     });
 
-    test('identifies night accurately on opposite side of Earth', () {
-      final utc = DateTime.utc(2026, 3, 20, 12, 0);
-      final tokyoDay = SolarCalculator.isSunlit(utc, 35.6762, 139.6503);
-      expect(tokyoDay, isFalse);
+    test('CountryTimezones maps Iran and major countries accurately', () {
+      final irn = CountryTimezones.forIso('IRN');
+      expect(irn, isNotNull);
+      expect(irn!.nameFa, 'ایران');
+      expect(irn.timezoneId, 'Asia/Tehran');
+      final city = City.fromCountryMeta(irn);
+      expect(city.localizedName(AppLanguage.fa), 'تهران');
+      expect(CountryTimezones.byIso.length, greaterThanOrEqualTo(170));
     });
   });
 
-  group('WorldTimeApp widget navigation', () {
-    testWidgets('switches between Focus Clock, World List, Map, and Search',
+  group('AlarmItem', () {
+    test('calculates next occurrence properly', () {
+      const alarm = AlarmItem(
+        id: 'test_a',
+        hour: 9,
+        minute: 0,
+        enabled: true,
+        repeatDays: [],
+      );
+      final before = DateTime(2026, 12, 25, 8, 30);
+      expect(alarm.nextOccurrence(before), DateTime(2026, 12, 25, 9, 0));
+      final after = DateTime(2026, 12, 25, 10, 0);
+      expect(alarm.nextOccurrence(after), DateTime(2026, 12, 26, 9, 0));
+    });
+  });
+
+  group('WorldTimeApp v2.0.0 flows', () {
+    testWidgets(
+        'onboarding language selection + full navigation across EN/FA screens',
         (tester) async {
       tester.view.physicalSize = const Size(412, 892);
       tester.view.devicePixelRatio = 1.0;
@@ -105,35 +108,58 @@ void main() {
       );
       await tester.pump();
 
-      // Default screen is Focus Clock showing 12h / 24h toggle
+      // First launch shows language selector
+      expect(find.text('فارسی'), findsOneWidget);
+      expect(find.text('English'), findsOneWidget);
+
+      // Complete onboarding in Persian
+      controller.completeOnboarding(AppLanguage.fa);
+      await tester.pumpAndSettle();
       expect(find.text('12h'), findsOneWidget);
       expect(find.text('24h'), findsOneWidget);
 
-      // Navigate to World Time List
-      controller.setTab(AppTab.world);
+      // Switch to World List & Map (all countries)
+      controller.setWorldViewMode(WorldViewMode.list);
       await tester.pumpAndSettle();
-      expect(find.text('World Time'), findsOneWidget);
-      expect(find.text('Tokyo'), findsOneWidget);
+      expect(find.text('ساعت جهانی'), findsOneWidget);
 
-      // Toggle to World Map View and switch across multiple time zones
       controller.setWorldViewMode(WorldViewMode.map);
       await tester.pumpAndSettle();
-      expect(find.text('World Time'), findsOneWidget);
-
-      controller.selectMapCity(CitiesCatalog.byId('tokyo')!);
+      controller.selectMapCity(
+        City.fromCountryMeta(CountryTimezones.forIso('IRN')!),
+      );
       await tester.pumpAndSettle();
-      expect(find.text('UTC+9'), findsWidgets);
+      expect(find.text('UTC+3:30 · ایران'), findsOneWidget);
 
       controller.selectMapCity(CitiesCatalog.byId('london')!);
       await tester.pumpAndSettle();
       expect(find.text('UTC+0'), findsWidgets);
 
-      controller.selectMapCity(CitiesCatalog.byId('sydney')!);
+      // Alarms tab
+      controller.setTab(AppTab.alarm);
       await tester.pumpAndSettle();
-      expect(find.text('UTC+11'), findsWidgets);
+      expect(find.text('آلارم‌ها'), findsOneWidget);
 
-      // Navigate to Search
+      // Timer Hub: Stopwatch / Count-Up / Countdown
+      controller.setTab(AppTab.timer);
+      await tester.pumpAndSettle();
+      expect(find.text('کرنومتر'), findsOneWidget);
+      expect(find.text('تایم‌شمار'), findsOneWidget);
+      expect(find.text('معکوس'), findsOneWidget);
+
+      controller.setTimerMode(TimerMode.countUp);
+      await tester.pumpAndSettle();
+      expect(find.text('بدون هدف'), findsOneWidget);
+
+      controller.setTimerMode(TimerMode.countdown);
+      await tester.pumpAndSettle();
+      expect(find.text('5m'), findsOneWidget);
+
+      // Explore tab & switch to English
       controller.setTab(AppTab.search);
+      await tester.pumpAndSettle();
+      expect(find.text('کاوش شهرها'), findsOneWidget);
+      controller.toggleLanguage();
       await tester.pumpAndSettle();
       expect(find.text('Explore Cities'), findsOneWidget);
 

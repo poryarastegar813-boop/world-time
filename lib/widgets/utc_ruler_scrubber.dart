@@ -93,7 +93,9 @@ class _UtcRulerScrubberState extends State<UtcRulerScrubber> {
     final palette = AppTheme.paletteOf(context);
     final totalCount = maxHour - minHour + 1;
 
-    return LayoutBuilder(
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: LayoutBuilder(
       builder: (context, constraints) {
         final sidePadding = (constraints.maxWidth - itemWidth) / 2;
         return SizedBox(
@@ -207,6 +209,7 @@ class _UtcRulerScrubberState extends State<UtcRulerScrubber> {
           ),
         );
       },
+      ),
     );
   }
 }

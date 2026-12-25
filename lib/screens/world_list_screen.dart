@@ -1,11 +1,12 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import '../state/world_time_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/city_thumbnail_strip.dart';
 import '../widgets/city_time_card.dart';
+import 'focus_clock_screen.dart';
 
-/// Left screen: World Time tracked city list.
+/// World Time tracked city list.
 class WorldListScreen extends StatelessWidget {
   const WorldListScreen({
     super.key,
@@ -17,6 +18,7 @@ class WorldListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppTheme.paletteOf(context);
+    final s = controller.strings;
     final cities = controller.savedCities;
     final selected = controller.selectedCity;
 
@@ -35,23 +37,29 @@ class WorldListScreen extends StatelessWidget {
               onSelectCity: (city) => controller.selectCity(city),
               onAddTap: () => controller.setTab(AppTab.search),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 22),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Text(
-                  'World Time',
-                  style: TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.w400,
-                    letterSpacing: -0.8,
-                    color: palette.textPrimary,
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      s.worldTime,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: s.isFa ? 0 : -0.8,
+                        color: palette.textPrimary,
+                      ),
+                    ),
                   ),
                 ),
-                _WorldModeToggle(
+                const SizedBox(width: 10),
+                WorldViewSwitcher(
                   mode: WorldViewMode.list,
-                  palette: palette,
                   onChanged: controller.setWorldViewMode,
                 ),
               ],
@@ -63,135 +71,54 @@ class WorldListScreen extends StatelessWidget {
                     .copyWith(scrollbars: false),
                 child: ListView.separated(
                   physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.only(bottom: 110),
-                itemCount: cities.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 10),
-                itemBuilder: (context, index) {
-                  final city = cities[index];
-                  final isSelected = city.id == selected.id;
-                  return Dismissible(
-                    key: ValueKey(city.id),
-                    direction: cities.length > 1
-                        ? DismissDirection.endToStart
-                        : DismissDirection.none,
-                    background: Container(
-                      alignment: Alignment.centerRight,
-                      padding: const EdgeInsets.only(right: 22),
-                      decoration: BoxDecoration(
-                        color: palette.meridianAccent.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(22),
+                  padding: const EdgeInsets.only(bottom: 112),
+                  itemCount: cities.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  itemBuilder: (context, index) {
+                    final city = cities[index];
+                    final isSelected = city.id == selected.id;
+                    return Dismissible(
+                      key: ValueKey(city.id),
+                      direction: cities.length > 1
+                          ? DismissDirection.endToStart
+                          : DismissDirection.none,
+                      background: Container(
+                        alignment: AlignmentDirectional.centerEnd,
+                        padding: const EdgeInsets.symmetric(horizontal: 22),
+                        decoration: BoxDecoration(
+                          color: palette.meridianAccent.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(22),
+                        ),
+                        child: Icon(
+                          Icons.delete_outline_rounded,
+                          color: palette.meridianAccent,
+                        ),
                       ),
-                      child: Icon(
-                        Icons.delete_outline_rounded,
-                        color: palette.meridianAccent,
+                      onDismissed: (_) {
+                        HapticFeedback.mediumImpact();
+                        controller.removeCity(city);
+                      },
+                      child: CityTimeCard(
+                        city: city,
+                        utcNow: controller.utcNow,
+                        use24Hour: controller.use24Hour,
+                        language: controller.language,
+                        isSelected: isSelected,
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          controller.selectCity(city, openFocus: isSelected);
+                        },
+                        onDoubleTap: () {
+                          HapticFeedback.selectionClick();
+                          controller.selectCity(city, openFocus: true);
+                        },
                       ),
-                    ),
-                    onDismissed: (_) {
-                      HapticFeedback.mediumImpact();
-                      controller.removeCity(city);
-                    },
-                    child: CityTimeCard(
-                      city: city,
-                      utcNow: controller.utcNow,
-                      use24Hour: controller.use24Hour,
-                      isSelected: isSelected,
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        // Tapping the already-selected card opens Focus Clock.
-                        controller.selectCity(city, openClock: isSelected);
-                      },
-                      onDoubleTap: () {
-                        HapticFeedback.selectionClick();
-                        controller.selectCity(city, openClock: true);
-                      },
-                    ),
-                  );
-                },
-              ),
+                    );
+                  },
+                ),
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _WorldModeToggle extends StatelessWidget {
-  const _WorldModeToggle({
-    required this.mode,
-    required this.palette,
-    required this.onChanged,
-  });
-
-  final WorldViewMode mode;
-  final AppPalette palette;
-  final ValueChanged<WorldViewMode> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: palette.surfaceButton,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: palette.shadowColor,
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _btn(
-            Icons.view_agenda_outlined,
-            tooltip: 'List view',
-            active: mode == WorldViewMode.list,
-            onTap: () {
-              HapticFeedback.selectionClick();
-              onChanged(WorldViewMode.list);
-            },
-          ),
-          _btn(
-            Icons.map_outlined,
-            tooltip: 'Map view',
-            active: mode == WorldViewMode.map,
-            onTap: () {
-              HapticFeedback.selectionClick();
-              onChanged(WorldViewMode.map);
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _btn(
-    IconData icon, {
-    required String tooltip,
-    required bool active,
-    required VoidCallback onTap,
-  }) {
-    return Tooltip(
-      message: tooltip,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          width: 34,
-          height: 30,
-          decoration: BoxDecoration(
-            color: active ? palette.activeSurface : Colors.transparent,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Icon(
-            icon,
-            size: 16,
-            color: active ? palette.onActive : palette.textSecondary,
-          ),
         ),
       ),
     );

@@ -95,7 +95,7 @@ class AppTheme {
 
   static const fontFamily = 'Inter';
 
-  static ThemeData build(Brightness brightness) {
+  static ThemeData build(Brightness brightness, {String fontFamily = fontFamily}) {
     final isDark = brightness == Brightness.dark;
     final p = isDark ? AppPalette.dark : AppPalette.light;
     return ThemeData(
@@ -125,7 +125,7 @@ class AppTheme {
           fontFamily: fontFamily,
           color: p.textPrimary,
           fontWeight: FontWeight.w400,
-          letterSpacing: -0.5,
+          letterSpacing: fontFamily == 'Vazirmatn' ? 0 : -0.5,
         ),
         titleLarge: TextStyle(
           fontFamily: fontFamily,

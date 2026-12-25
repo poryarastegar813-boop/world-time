@@ -1,8 +1,9 @@
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/world_country.dart';
 import '../screens/home_shell.dart';
+import '../screens/language_onboarding_screen.dart';
 import '../state/world_time_controller.dart';
 import '../theme/app_theme.dart';
 
@@ -22,6 +23,7 @@ class WorldTimeApp extends StatelessWidget {
       listenable: controller,
       builder: (context, _) {
         final isDark = controller.isDarkMode;
+        final s = controller.strings;
         final overlayStyle = isDark
             ? SystemUiOverlayStyle.light.copyWith(
                 statusBarColor: Colors.transparent,
@@ -35,18 +37,20 @@ class WorldTimeApp extends StatelessWidget {
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: overlayStyle,
           child: MaterialApp(
-            title: 'World Time',
+            title: s.appTitle,
             debugShowCheckedModeBanner: false,
-            theme: AppTheme.build(Brightness.light),
-            darkTheme: AppTheme.build(Brightness.dark),
+            theme: AppTheme.build(Brightness.light, fontFamily: s.fontFamily),
+            darkTheme:
+                AppTheme.build(Brightness.dark, fontFamily: s.fontFamily),
             themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
-            home: HomeShell(
-              controller: controller,
-              countries: countries,
+            home: Directionality(
+              textDirection: s.textDirection,
+              child: controller.onboardingDone
+                  ? HomeShell(controller: controller, countries: countries)
+                  : LanguageOnboardingScreen(controller: controller),
             ),
             builder: (context, child) {
               if (!kIsWeb) return child!;
-              // On wide web/desktop viewports, frame cleanly like a mobile device preview.
               return LayoutBuilder(
                 builder: (context, constraints) {
                   if (constraints.maxWidth <= 540) return child!;

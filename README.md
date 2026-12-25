@@ -2,128 +2,130 @@
 
 <img src="assets/icons/app_icon.png" width="88" alt="World Time App Icon" style="border-radius: 20px;" />
 
-# World Time
+# World Time · ساعت جهانی
 
-**A clean, minimal monochrome world clock app that blends precision with style.**  
-**یک اپلیکیشن ساعت جهانی مینیمال، مونوکروم و دقیق — ساخته شده با Flutter**
+**A modern monochrome time management suite — World Clock, 176-Country Live Map, Alarm, Stopwatch, Count-Up & Countdown Timer.**  
+**اپلیکیشن مدرن و مینیمال مدیریت زمان — ساعت جهانی، نقشه زنده ۱۷۶ کشور، آلارم، کرنومتر، تایم‌شمار و تایمر معکوس**
 
 <br/>
 
-[![Download Signed APK](https://img.shields.io/badge/Download-Signed%20APK-000000?style=for-the-badge&logo=android&logoColor=white)](https://github.com/poryarastegar813-boop/world-time/releases/latest)
+[![Download v2.0.0 Signed APK](https://img.shields.io/badge/Download%20v2.0.0-Signed%20APK-000000?style=for-the-badge&logo=android&logoColor=white)](https://github.com/poryarastegar813-boop/world-time/releases/latest)
 [![GitHub Actions CI](https://github.com/poryarastegar813-boop/world-time/actions/workflows/ci.yml/badge.svg)](https://github.com/poryarastegar813-boop/world-time/actions/workflows/ci.yml)
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev)
-[![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20iOS%20%7C%20Web-111111?style=flat-square)](https://github.com/poryarastegar813-boop/world-time)
+[![Languages](https://img.shields.io/badge/Languages-فارسی%20RTL%20%7C%20English%20LTR-111111?style=flat-square)](https://github.com/poryarastegar813-boop/world-time)
 [![License: MIT](https://img.shields.io/badge/License-MIT-555555?style=flat-square)](LICENSE)
 
 <br/>
 
-<img src="docs/screenshots/showcase.png" alt="World Time App Showcase — List, Focus Clock, Interactive Map" width="100%" />
+<img src="docs/store_assets_fa/fa_hero_1600x1200.png" alt="ساعت جهانی v2.0.0 — کرنومتر، آلارم، نقشه زنده و ساعت اصلی" width="100%" />
 
 </div>
 
 ---
 
-## Language / زبان
+## فهرست / Contents
 
-- [English Overview](#english)
-- [معرفی فارسی](#-فارسی)
-- [Screenshots Gallery / گالری تصاویر](#screenshots-gallery--گالری-تصاویر)
-- [Download Signed APK / دانلود نسخه امضاشده](#-download--دانلود)
+- [دانلود نسخه امضاشده v2.0.0 / Download](#-دانلود-نسخه-امضاشده--download)
+- [معرفی کامل فارسی](#-معرفی-کامل-اپلیکیشن)
+- [شات‌های تبلیغاتی فارسی](#-گالری-شات‌های-فارسی)
+- [English Overview](#english-overview)
+- [Store & Press Kit Assets](#store--press-kit-assets)
 
 ---
 
-## English
+## 📦 دانلود نسخه امضاشده / Download
 
-**World Time** is an open-source, 100% offline **World Clock** application built with **Flutter** for Android, iOS, and Web. Crafted for frequent travelers, remote teams, and global business users — pairing bold Swiss-inspired monochrome typography with an interactive vector world map and astronomical solar calculations.
+👉 **[دانلود مستقیم World Time v2.0.0 Signed APK از GitHub Releases](https://github.com/poryarastegar813-boop/world-time/releases/latest)**
 
-### Key Features
-
-- **Focus Clock & Daylight Detail**
-  - Giant stacked tabular numerals (`HH` / `MM`) powered by bundled offline **Inter** fonts
-  - Smooth animated vertical **rolling seconds wheel** (`36` / **37** / `38`)
-  - Instant **`12h` / `24h`** segmented pill switch
-  - Offline **NOAA solar engine**: exact daylight duration (`Sun : 9h 53m`) and sunrise / sunset window
-  - Tap the top-left radial clock emblem to toggle **Light Monochrome** ↔ **OLED Dark Mode**
-- **World Time City List**
-  - Editorial rounded-square landmark thumbnails strip + quick `+` add button
-  - Crisp monochrome cards displaying `UTC±X`, city name, live `HH:MM`, and warm sun / crescent moon icons
-  - Selected card smoothly inverts to pure black (light mode) or pure white (dark mode)
-  - Swipe left to remove cities; tap to select; tap again (or double-tap) to jump straight to Focus Clock
-  - Compact `List / Map` toggle pill right beside the header
-- **Interactive Vector World Map**
-  - **100% offline** **Natural Earth 110m** vector map (176 countries, ~129 KB bundled JSON)
-  - Selected city's country highlighted in solid black with a coral-red vertical meridian line, top/bottom markers, and target pin ring
-  - Dynamic diagonal line-hatching over night-side regions calculated from live solar position
-  - Active city landmark thumbnail glows in warm full color while inactive thumbnails stay monochrome
-  - Pinch-to-zoom, seamless pan across the dateline, tap any country/city pin, or scrub the horizontal **UTC ruler** (`UTC-12` … `UTC+14`)
-- **Explore & Search**
-  - Curated catalog of **56+ global cities** across all continents (including Los Angeles, New York, London, Tokyo, Sydney, Algiers, **Tehran**, Dubai, Paris, Berlin, Cairo, Mumbai, Singapore, Seoul, and more)
-  - Filter by city name, country, region, UTC offset (e.g. `UTC+3:30`), or continent chip
-  - Relative day preview (`Today` / `Tomorrow` / `Yesterday`)
-- **100% Offline, Private & Lightweight**
-  - Zero network requests, zero ads, zero trackers. All preferences persist locally with `shared_preferences`.
+- **`world-time-v2.0.0-signed.apk`** — نصب مستقیم روی گوشی اندروید (امضاشده و تاییدشده با `apksigner`)
+- **`world-time-v2.0.0-signed.aab`** — باندل رسمی آماده بارگذاری در **Google Play Console**
 
 ---
 
 <div dir="rtl">
 
-## 🇮🇷 فارسی
+## 🇮🇷 معرفی کامل اپلیکیشن
 
-**World Time** یک اپلیکیشن متن‌باز و کاملاً آفلاین **ساعت جهانی** است که با **Flutter** برای **اندروید**، **iOS** و **وب** طراحی و پیاده‌سازی شده است. این اپ برای مسافران، تیم‌های دورکار و کاربران بین‌المللی ساخته شده و تایپوگرافی مینیمال مونوکروم را با نقشه برداری پویا و محاسبات دقیق خورشیدی ترکیب می‌کند.
+**ساعت جهانی (World Time v2.0.0)** یک اپلیکیشن متن‌باز، کاملاً آفلاین و با طراحی مینیمال مونوکروم برای مدیریت دقیق زمان است که با **Flutter** برای **اندروید**، **iOS** و **وب** ساخته شده است.
 
-### ویژگی‌های کلیدی
+### امکانات جدید و کامل نسخه ۲.۰
 
-- **صفحه ساعت اصلی (Focus Clock)**
-  - نمایش بزرگ و خوانای ساعت و دقیقه به‌صورت روی‌هم‌چیده (`HH` / `MM`) با فونت آفلاین **Inter** و ارقام هم‌عرض
-  - ثانیه‌شمار عمودی متحرک و نرم (`36` / **37** / `38`)
-  - تغییر فوری فرمت **`12h` / `24h`**
-  - محاسبه آفلاین طول روز (`Sun : 9h 53m`) و بازه دقیق طلوع و غروب خورشید بر اساس مختصات جغرافیایی شهر
-  - با لمس آیکون دایره‌ای بالا سمت چپ می‌توانید بین تم **روشن مونوکروم** و **تاریک OLED** جابه‌جا شوید.
-- **لیست شهرها (World Time List)**
-  - نوار تامبنیل عکس‌های اختصاصی و مینیمال شهرها همراه با دکمه `+` افزودن شهر جدید
-  - نمایش هم‌زمان آفست زمانی (`UTC+9`، `UTC-8`، `UTC+0`، `UTC+3:30`)، ساعت زنده و نشانگر روز/شب
-  - برجسته‌شدن شهر انتخاب‌شده با کارت مشکی خالص؛ امکان حذف شهر با کشیدن به چپ (Swipe)
-  - دکمه جابه‌جایی سریع بین **نمایش لیست** و **نقشه پویا**
-- **نقشه تعاملی برداری (Interactive Vector World Map)**
-  - نقشه کاملاً آفلاین **Natural Earth 110m** شامل مرز دقیق **۱۷۶ کشور جهان** (حجم فقط ~129 KB)
-  - هایلایت کشور انتخاب‌شده به رنگ مشکی، خط نصف‌النهار قرمز مرجانی و پین روی مختصات واقعی شهر
-  - هاشور مورب پویا روی کشورهایی که در حال حاضر در تاریکی شب هستند
-  - قابلیت بزرگ‌نمایی و جابه‌جایی (Pan & Pinch-to-Zoom)، لمس مستقیم شهرها و اسکرول‌خط‌کش افقی **UTC** (`UTC-12` تا `UTC+14`)
-- **جستجو و مدیریت شهرها (Explore Cities)**
-  - بیش از **۵۶ شهر مهم جهان** از جمله **تهران**، لس‌آنجلس، نیویورک، لندن، توکیو، سیدنی، الجزیره، دبی، پاریس، برلین، قاهره و...
-  - جستجو بر اساس نام شهر، کشور یا منطقه زمانی (`UTC+3:30`) و فیلتر قاره‌ها
-- **کاملاً آفلاین و بدون تبلیغات**
-  - بدون هیچ ردیاب، بدون نیاز به اینترنت و بدون جمع‌آوری اطلاعات کاربر؛ تمامی تنظیمات فقط روی گوشی شما ذخیره می‌شوند.
+1. **دوزبانه کامل با انتخاب زبان در ورود (Onboarding)**
+   - هنگام اولین ورود، کاربر می‌تواند بین **فارسی (راست‌به‌چپ با فونت آفلاین وزیرمتن / Vazirmatn)** و **انگلیسی (چپ‌به‌راست با فونت Inter)** انتخاب کند.
+   - تغییر زبان در هر لحظه از داخل صفحه **کاوش شهرها (`FA / EN`)** امکان‌پذیر است.
+2. **ساعت جهانی و صفحه Focus Clock**
+   - نمایش بسیار بزرگ ساعت و دقیقه (`HH` / `MM`)، تاریخ بومی و ثانیه‌شمار عمودی متحرک
+   - سوییچ سریع **`12h` / `24h`** و سوییچ **`Focus | List | Map`** در نوار بالا
+   - محاسبه آفلاین مدت روشنایی روز (`روشنایی : 9h 53m`) و ساعت دقیق طلوع و غروب خورشید
+   - تغییر فوری تم **روشن مونوکروم ↔ تاریک OLED** با لمس لوگوی دایره‌ای مشکی بالا
+3. **نقشه تعاملی برداری تمام ۱۷۶ کشور جهان**
+   - مرز واقعی و کاملاً آفلاین **۱۷۶ کشور** بر اساس دیتاست **Natural Earth 110m**
+   - نمایش **برچسب ساعت زنده روی کشورها** با جلوگیری هوشمند از هم‌پوشانی + امکان لمس مستقیم **هر کشوری** (ایران، فرانسه، برزیل، ژاپن، آمریکا و...) برای دیدن ساعت، اختلاف UTC و نام پایتخت به فارسی/انگلیسی
+   - هاشور مورب پویا روی مناطق در حال شب بر اساس موقعیت لحظه‌ای خورشید
+   - خط نصف‌النهار قرمز مرجانی، بزرگ‌نمایی (Zoom / Pan) و خط‌کش افقی **`UTC-12` تا `UTC+14`**
+4. **مدیریت آلارم (`Alarms`)**
+   - ساخت، ویرایش، فعال/غیرفعال و حذف (Swipe) آلارم‌ها با چرخ انتخاب ساعت/دقیقه
+   - برچسب دلخواه، تکرار هفتگی روزها (`ش ی د س چ پ ج`)، لرزش، و نمایش زنده **«آلارم بعدی تا X ساعت و Y دقیقه دیگر»**
+   - صفحه هشدار تمام‌صفحه هنگام رسیدن زمان آلارم با دکمه‌های **چرت ۵ دقیقه (Snooze)** و **خاموش کردن (Dismiss)**
+   - *(نکته فنی: هشدار داخل اپلیکیشن بدون نیاز به پلاگین اضافه روی اندروید، iOS و وب فعال است و برای زنگ زدن در پس‌زمینه/صفحه قفل در نسخه بعدی می‌توان سرویس exact-alarm بومی اندروید را اضافه کرد.)*
+5. **کرنومتر (`Stopwatch`)**
+   - دقت صدم ثانیه (`00:00.00`) با حلقه درجه‌بندی مینیمال و نشانگر قرمز مرجانی
+   - ثبت نامحدود دورها (**Lap**) با علامت‌گذاری **سریع‌ترین** و **کندترین** دور
+6. **تایم‌شمار (`Count-Up Session Timer`)**
+   - شمارنده رو به بالا با عنوان جلسه دلخواه (مثلاً مطالعه، ورزش، تمرکز)
+   - هدف زمانی اختیاری (`15m`, `30m`, `45m`, `60m`, `90m` یا بدون هدف) و ثبت **نشان‌های میانی (Checkpoints)**
+7. **تایم‌شمار معکوس (`Countdown Timer`)**
+   - چرخ تنظیم ساعت/دقیقه/ثانیه و دکمه‌های زمان آماده (`1m`, `5m`, `10m`, `15m`, `25m`, `45m`, `1h`)
+   - حلقه پیشرفت شعاعی، نمایش ساعت دقیق پایان (`پایان: 14:35`)، دکمه **`+۱ دقیقه`** و هشدار پایان با امکان شروع مجدد
+8. **کاوش ۵۶+ شهر جهان**
+   - جستجو هم با حروف **فارسی** (`تهران`، `ایران`، `لندن`) و هم **انگلیسی** یا آفست **`UTC+3:30`**
+   - فیلتر قاره‌ها و نمایش روز نسبی (`امروز` / `فردا` / `دیروز`)
+9. **۱۰۰٪ آفلاین، سبک و بدون تبلیغات**
+   - بدون جمع‌آوری داده، بدون تبلیغات و بدون ردیاب؛ تمامی تنظیمات و آلارم‌ها فقط روی دستگاه کاربر ذخیره می‌شوند.
 
 </div>
 
 ---
 
-## Screenshots Gallery / گالری تصاویر
+## 🖼 گالری شات‌های فارسی
 
 <div align="center">
-  <img src="docs/screenshots/showcase_dark_search.png" alt="OLED Dark Mode & Explore Cities" width="96%" />
+  <img src="docs/store_assets_fa/fa_feature_graphic_1024x500.png" alt="بنر گرافیکی فارسی ساعت جهانی برای کافه‌بازار، مایکت و گوگل‌پلی" width="96%" />
 </div>
 
 <br/>
 
-| Focus Clock (Light) | Focus Clock (OLED Dark) | World Time List | Interactive Map | Explore Cities |
+| ساعت اصلی | نقشه ۱۷۶ کشور | آلارم‌ها | کرنومتر و تایمرها | انتخاب زبان در ورود |
 | :---: | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/01_focus_clock_light.png" width="160"/> | <img src="docs/screenshots/02_focus_clock_dark.png" width="160"/> | <img src="docs/screenshots/03_world_list.png" width="160"/> | <img src="docs/screenshots/04_world_map.png" width="160"/> | <img src="docs/screenshots/05_explore_search.png" width="160"/> |
+| <img src="docs/store_assets_fa/fa_store_01_clock.png" width="160"/> | <img src="docs/store_assets_fa/fa_store_02_map.png" width="160"/> | <img src="docs/store_assets_fa/fa_store_03_alarm.png" width="160"/> | <img src="docs/store_assets_fa/fa_store_04_timers.png" width="160"/> | <img src="docs/store_assets_fa/fa_store_05_onboarding.png" width="160"/> |
 
 ---
 
-## 📦 Download / دانلود
+## English Overview
 
-The latest **signed Android APK** and **Google Play App Bundle (`.aab`)** are built, verified with `apksigner`, and published automatically to **GitHub Releases**:
+**World Time v2.0.0** is an open-source, 100% offline **time management suite** built with **Flutter** for Android, iOS, and Web.
 
-👉 **[Download World Time Signed APK (Latest Release)](https://github.com/poryarastegar813-boop/world-time/releases/latest)**
+- **Bilingual Onboarding & RTL Support:** Pick **فارسی (Persian RTL with Vazirmatn)** or **English (LTR with Inter)** on first launch, and toggle anytime inside Explore.
+- **World Clock & Focus Clock:** Stacked tabular numerals, animated rolling seconds wheel, `12h/24h` switch, offline NOAA sunrise/sunset duration, and **Light Monochrome ↔ OLED Dark Mode**.
+- **Interactive 176-Country Vector Map:** Tap **any country on Earth** (exact polygon hit-testing) to inspect live local time, UTC offset, and capital. Live collision-free clock badges, dynamic night hatching, coral-red meridian line, and scrollable `UTC-12` … `UTC+14` ruler.
+- **Alarms:** Wheel-picker creator, custom labels, weekly repeat days, vibrate toggle, live *"Next alarm in…"* readout, swipe-to-delete, and full-screen in-app ringing overlay with Snooze 5m & Dismiss.
+- **Timer Hub (`Stopwatch | Count-Up | Countdown`):**
+  - **Stopwatch:** Centisecond precision, radial dial progress, fastest/slowest lap highlights.
+  - **Count-Up:** Editable session title, optional target goals (`15m–90m`), checkpoint markers.
+  - **Countdown:** H/M/S wheel picker, quick presets (`1m–1h`), live ETA, `+1m` boost, completion alert.
+- **Explore 56+ Global Cities:** Search in English, Persian, or UTC offset with continent chips.
 
-<div dir="rtl">
-
-برای دانلود مستقیم و نصب روی گوشی اندروید، وارد صفحه **[Releases](https://github.com/poryarastegar813-boop/world-time/releases/latest)** شوید و فایل **`world-time-v1.0.0-signed.apk`** را دانلود و نصب کنید. فایل **`world-time-v1.0.0-signed.aab`** نیز برای بارگذاری در **Google Play Console** آماده است.
-
+<div align="center">
+  <img src="docs/store_assets/dribbble_hero_1600x1200.png" alt="World Time English Hero Showcase" width="90%" />
 </div>
+
+---
+
+## Store & Press Kit Assets
+
+- **Persian Store & Marketing Kit** (`1080×1920` panels, `1024×500` feature graphic, `1600×1200` hero): [`docs/store_assets_fa/`](docs/store_assets_fa)
+- **English Store & Marketing Kit** (`1080×1920` panels, `1024×500` feature graphic, `1600×1200` hero, Light/Dark split): [`docs/store_assets/`](docs/store_assets)
+- **Raw 2× Retina App Screenshots:** [`docs/screenshots_fa/`](docs/screenshots_fa) & [`docs/screenshots/`](docs/screenshots)
 
 ---
 
@@ -137,41 +139,21 @@ flutter pub get
 flutter analyze
 flutter test
 
-# Run on device / emulator
-flutter run
-
-# Build Android Release APK & AAB
 flutter build apk --release
 flutter build appbundle --release
-
-# Build Web
 flutter build web --release
-
-# Build iOS (macOS + Xcode)
-flutter build ipa --release
 ```
 
----
+### Custom Release Signing (Google Play)
 
-## Signing for Google Play & App Store
-
-1. **Custom Play Store Keystore (GitHub Secrets):**  
-   By default, GitHub Actions generates a valid release certificate and signs the downloadable APK/AAB automatically. Before submitting to **Google Play**, create your own permanent upload keystore and add these 4 secrets under **Settings → Secrets and variables → Actions**:
-   - `KEYSTORE_BASE64` — Base64-encoded `.jks` keystore file
-   - `KEYSTORE_PASSWORD` — Keystore password
-   - `KEY_ALIAS` — Key alias
-   - `KEY_PASSWORD` — Key password
-2. **Application ID & Privacy Policy:**
-   - Update `applicationId` in `android/app/build.gradle.kts` (`app.worldtime.world_time`).
-   - Host or link [`PRIVACY.md`](PRIVACY.md) as your Privacy Policy URL.
-3. **iOS App Store:**
-   - Open `ios/Runner.xcworkspace` in Xcode on macOS, configure your Bundle Identifier & Signing Team, and run `flutter build ipa --release`.
+GitHub Actions automatically builds, verifies (`apksigner`), and publishes a signed APK & AAB on every `main` / `v*` push. To sign with your own permanent Play Store upload keystore, configure these 4 repository secrets under **Settings → Secrets and variables → Actions**:
+`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
 
 ---
 
 ## Credits & License
 
-- Map polygons: [Natural Earth](https://www.naturalearthdata.com/) 110m Admin 0 Countries (Public Domain)
-- Typography: [Inter](https://rsms.me/inter/) (SIL Open Font License)
-- Timezone rules: IANA Time Zone Database via Dart [`timezone`](https://pub.dev/packages/timezone)
-- Licensed under the **MIT License** — see [`LICENSE`](LICENSE).
+- Map data: [Natural Earth](https://www.naturalearthdata.com/) 110m Admin 0 Countries (Public Domain)
+- Fonts: [Inter](https://rsms.me/inter/) & [Vazirmatn](https://github.com/rastikerdar/vazirmatn) (SIL Open Font License)
+- Timezone database: IANA via Dart [`timezone`](https://pub.dev/packages/timezone)
+- License: [MIT](LICENSE)
