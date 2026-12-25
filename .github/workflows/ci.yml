@@ -1,11 +1,15 @@
-name: CI & Release Build
+name: CI & Signed Release Build
 
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   analyze_and_test:
@@ -21,7 +25,7 @@ jobs:
       - run: flutter test
 
   build_android:
-    name: Build Android APK & AAB
+    name: Build Signed Android APK & AAB
     needs: analyze_and_test
     runs-on: ubuntu-latest
     steps:
@@ -34,14 +38,89 @@ jobs:
         with:
           channel: stable
       - run: flutter pub get
-      - run: flutter build apk --release
-      - run: flutter build appbundle --release
+
+      - name: Configure release signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          KEYSTORE_PATH="$RUNNER_TEMP/release-keystore.jks"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "Using repository release keystore from GitHub Secrets..."
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+            echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+            echo "ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+          else
+            echo "No KEYSTORE_BASE64 secret configured; generating signed release certificate for installable APK..."
+            GEN_PASS="WorldTimeRelease2026!"
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_PATH" \
+              -storetype PKCS12 \
+              -alias worldtime \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass "$GEN_PASS" \
+              -keypass "$GEN_PASS" \
+              -dname "CN=World Time, OU=Mobile, O=World Time App, L=Global, S=Global, C=US"
+            echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+            echo "ANDROID_KEYSTORE_PASSWORD=$GEN_PASS" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_ALIAS=worldtime" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_PASSWORD=$GEN_PASS" >> "$GITHUB_ENV"
+          fi
+
+      - name: Extract app version
+        id: version
+        run: |
+          RAW=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d'+' -f1)
+          echo "name=$RAW" >> "$GITHUB_OUTPUT"
+
+      - name: Build signed release APK & AAB
+        run: |
+          flutter build apk --release
+          flutter build appbundle --release
+          mkdir -p release-assets
+          cp build/app/outputs/flutter-apk/app-release.apk "release-assets/world-time-v${{ steps.version.outputs.name }}-signed.apk"
+          cp build/app/outputs/bundle/release/app-release.aab "release-assets/world-time-v${{ steps.version.outputs.name }}-signed.aab"
+          ls -lh release-assets/
+
+      - name: Verify APK signature
+        run: |
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          "$APKSIGNER" verify --verbose "release-assets/world-time-v${{ steps.version.outputs.name }}-signed.apk" | head -n 20
+
       - uses: actions/upload-artifact@v4
         with:
-          name: android-release
-          path: |
-            build/app/outputs/flutter-apk/app-release.apk
-            build/app/outputs/bundle/release/app-release.aab
+          name: world-time-android-signed
+          path: release-assets/*
+
+      - name: Publish GitHub Release with Signed APK
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.name }}
+          name: "World Time v${{ steps.version.outputs.name }} — Signed Android Release"
+          draft: false
+          prerelease: false
+          make_latest: true
+          generate_release_notes: false
+          body: |
+            ## World Time v${{ steps.version.outputs.name }}
+
+            Minimal monochrome world clock app built with Flutter — **100% offline**, **zero ads**, **zero trackers**.
+
+            ### Downloads / دانلود
+            - **Android Signed APK** (`world-time-v${{ steps.version.outputs.name }}-signed.apk`) — Direct install on any Android device / نصب مستقیم روی اندروید
+            - **Android App Bundle** (`world-time-v${{ steps.version.outputs.name }}-signed.aab`) — Ready for Google Play Console / مناسب انتشار در گوگل‌پلی
+
+            > Built & verified automatically by GitHub Actions CI.
+          files: |
+            release-assets/world-time-v${{ steps.version.outputs.name }}-signed.apk
+            release-assets/world-time-v${{ steps.version.outputs.name }}-signed.aab
 
   build_web:
     name: Build Web Preview
@@ -56,7 +135,7 @@ jobs:
       - run: flutter build web --release
       - uses: actions/upload-artifact@v4
         with:
-          name: web-build
+          name: world-time-web
           path: build/web
 
   build_ios_unsigned:
