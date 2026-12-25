@@ -51,9 +51,9 @@ class TimeService {
   }
 
   static String formatUtcHour(int hourOffset) {
-    if (hourOffset == 0) return 'UTC 0';
+    if (hourOffset == 0) return 'UTC+0';
     final sign = hourOffset > 0 ? '+' : '-';
-    return 'UTC $sign${hourOffset.abs()}';
+    return 'UTC$sign${hourOffset.abs()}';
   }
 
   static String formatHourPart(DateTime dt, {required bool use24Hour}) {

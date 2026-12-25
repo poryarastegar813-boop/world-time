@@ -115,10 +115,22 @@ void main() {
       expect(find.text('World Time'), findsOneWidget);
       expect(find.text('Tokyo'), findsOneWidget);
 
-      // Toggle to World Map View
+      // Toggle to World Map View and switch across multiple time zones
       controller.setWorldViewMode(WorldViewMode.map);
       await tester.pumpAndSettle();
       expect(find.text('World Time'), findsOneWidget);
+
+      controller.selectMapCity(CitiesCatalog.byId('tokyo')!);
+      await tester.pumpAndSettle();
+      expect(find.text('UTC+9'), findsWidgets);
+
+      controller.selectMapCity(CitiesCatalog.byId('london')!);
+      await tester.pumpAndSettle();
+      expect(find.text('UTC+0'), findsWidgets);
+
+      controller.selectMapCity(CitiesCatalog.byId('sydney')!);
+      await tester.pumpAndSettle();
+      expect(find.text('UTC+11'), findsWidgets);
 
       // Navigate to Search
       controller.setTab(AppTab.search);

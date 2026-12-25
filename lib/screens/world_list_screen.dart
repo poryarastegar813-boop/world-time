@@ -58,9 +58,12 @@ class WorldListScreen extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             Expanded(
-              child: ListView.separated(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.only(bottom: 110),
+              child: ScrollConfiguration(
+                behavior: ScrollConfiguration.of(context)
+                    .copyWith(scrollbars: false),
+                child: ListView.separated(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.only(bottom: 110),
                 itemCount: cities.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (context, index) {
@@ -104,6 +107,7 @@ class WorldListScreen extends StatelessWidget {
                     ),
                   );
                 },
+              ),
               ),
             ),
           ],

@@ -50,6 +50,7 @@ class _WorldMapViewState extends State<WorldMapView>
   // Cached centroids per country to avoid iterating all rings every frame.
   final Map<WorldCountry, Offset> _centroidCache = {};
   ui.Image? _hatchTile;
+  ui.ImageShader? _hatchShader;
   Color? _hatchTileColor;
 
   @override
@@ -60,11 +61,15 @@ class _WorldMapViewState extends State<WorldMapView>
     _buildCentroidCache();
     _animController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 420),
+      duration: const Duration(milliseconds: 360),
     )..addListener(() {
         setState(() {
-          if (_lonAnim != null) _centerLon = _lonAnim!.value;
-          if (_latAnim != null) _centerLat = _latAnim!.value;
+          if (_lonAnim != null && _lonAnim!.value.isFinite) {
+            _centerLon = _lonAnim!.value;
+          }
+          if (_latAnim != null && _latAnim!.value.isFinite) {
+            _centerLat = _latAnim!.value;
+          }
         });
       });
   }
@@ -85,7 +90,7 @@ class _WorldMapViewState extends State<WorldMapView>
   }
 
   void _ensureHatchTile(Color color) {
-    if (_hatchTile != null && _hatchTileColor == color) return;
+    if (_hatchTileColor == color) return;
     _hatchTileColor = color;
     const size = 8.0;
     final recorder = ui.PictureRecorder();
@@ -99,13 +104,20 @@ class _WorldMapViewState extends State<WorldMapView>
     c.drawLine(const Offset(0, size * 2), const Offset(size * 2, 0), p);
     final pic = recorder.endRecording();
     pic.toImage(size.toInt(), size.toInt()).then((img) {
-      if (!mounted) {
+      if (!mounted || _hatchTileColor != color) {
         img.dispose();
         return;
       }
+      final shader = ui.ImageShader(
+        img,
+        TileMode.repeated,
+        TileMode.repeated,
+        Matrix4.identity().storage,
+      );
       setState(() {
         _hatchTile?.dispose();
         _hatchTile = img;
+        _hatchShader = shader;
       });
     });
   }
@@ -148,6 +160,7 @@ class _WorldMapViewState extends State<WorldMapView>
   @override
   void dispose() {
     _animController.dispose();
+    _hatchShader?.dispose();
     _hatchTile?.dispose();
     super.dispose();
   }
@@ -266,7 +279,7 @@ class _WorldMapViewState extends State<WorldMapView>
                     painter: _WorldMapPainter(
                       countries: widget.countries,
                       centroids: _centroidCache,
-                      hatchTile: _hatchTile,
+                      hatchShader: _hatchShader,
                       selectedCity: widget.selectedCity,
                       savedCities: widget.savedCities,
                       utcNow: widget.utcNow,
@@ -329,7 +342,7 @@ class _WorldMapPainter extends CustomPainter {
   _WorldMapPainter({
     required this.countries,
     required this.centroids,
-    required this.hatchTile,
+    required this.hatchShader,
     required this.selectedCity,
     required this.savedCities,
     required this.utcNow,
@@ -341,7 +354,7 @@ class _WorldMapPainter extends CustomPainter {
 
   final List<WorldCountry> countries;
   final Map<WorldCountry, Offset> centroids;
-  final ui.Image? hatchTile;
+  final ui.ImageShader? hatchShader;
   final City selectedCity;
   final List<City> savedCities;
   final DateTime utcNow;
@@ -378,16 +391,9 @@ class _WorldMapPainter extends CustomPainter {
       ..color = palette.mapLand
       ..style = PaintingStyle.fill;
 
-    Paint? hatchPaint;
-    if (hatchTile != null) {
-      hatchPaint = Paint()
-        ..shader = ui.ImageShader(
-          hatchTile!,
-          TileMode.repeated,
-          TileMode.repeated,
-          Matrix4.identity().storage,
-        );
-    }
+    final Paint? hatchPaint = hatchShader != null
+        ? (Paint()..shader = hatchShader!)
+        : null;
 
     final selectedPaint = Paint()
       ..color = palette.activeSurface
@@ -509,7 +515,7 @@ class _WorldMapPainter extends CustomPainter {
     return old.centerLon != centerLon ||
         old.centerLat != centerLat ||
         old.zoom != zoom ||
-        old.hatchTile != hatchTile ||
+        old.hatchShader != hatchShader ||
         old.selectedCity.id != selectedCity.id ||
         old.utcNow.minute != utcNow.minute ||
         old.palette != palette ||

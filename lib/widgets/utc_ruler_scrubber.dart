@@ -26,6 +26,7 @@ class _UtcRulerScrubberState extends State<UtcRulerScrubber> {
 
   late final ScrollController _scrollController;
   bool _isDragging = false;
+  bool _isSnapping = false;
   int _lastEmittedHour = 0;
 
   @override
@@ -46,18 +47,32 @@ class _UtcRulerScrubberState extends State<UtcRulerScrubber> {
     return (minHour + idx).clamp(minHour, maxHour);
   }
 
+  void _animateToHour(int hour) {
+    if (!_scrollController.hasClients) return;
+    final target = _offsetForHour(hour);
+    if ((_scrollController.offset - target).abs() < 0.5) return;
+    _isSnapping = true;
+    _scrollController
+        .animateTo(
+          target,
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeOutCubic,
+        )
+        .whenComplete(() {
+      _isSnapping = false;
+    });
+  }
+
   @override
   void didUpdateWidget(covariant UtcRulerScrubber oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!_isDragging && oldWidget.selectedHour != widget.selectedHour) {
       _lastEmittedHour = widget.selectedHour;
-      if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          _offsetForHour(widget.selectedHour),
-          duration: const Duration(milliseconds: 280),
-          curve: Curves.easeOutCubic,
-        );
-      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_isDragging) {
+          _animateToHour(widget.selectedHour);
+        }
+      });
     }
   }
 
@@ -68,13 +83,9 @@ class _UtcRulerScrubberState extends State<UtcRulerScrubber> {
   }
 
   void _snapToNearest() {
-    if (!_scrollController.hasClients) return;
+    if (!_scrollController.hasClients || _isSnapping) return;
     final h = _hourForOffset(_scrollController.offset);
-    _scrollController.animateTo(
-      _offsetForHour(h),
-      duration: const Duration(milliseconds: 180),
-      curve: Curves.easeOutCubic,
-    );
+    _animateToHour(h);
   }
 
   @override
@@ -115,40 +126,46 @@ class _UtcRulerScrubberState extends State<UtcRulerScrubber> {
                 child: NotificationListener<ScrollNotification>(
                   onNotification: (notification) {
                     if (notification is ScrollStartNotification) {
-                      _isDragging = true;
+                      if (notification.dragDetails != null) {
+                        _isDragging = true;
+                      }
                     } else if (notification is ScrollUpdateNotification) {
-                      final h = _hourForOffset(_scrollController.offset);
-                      if (h != _lastEmittedHour) {
-                        _lastEmittedHour = h;
-                        HapticFeedback.selectionClick();
-                        widget.onHourChanged(h);
+                      if (_isDragging && !_isSnapping) {
+                        final h = _hourForOffset(_scrollController.offset);
+                        if (h != _lastEmittedHour) {
+                          _lastEmittedHour = h;
+                          HapticFeedback.selectionClick();
+                          widget.onHourChanged(h);
+                        }
                       }
                     } else if (notification is ScrollEndNotification) {
-                      _isDragging = false;
-                      _snapToNearest();
+                      if (_isDragging) {
+                        _isDragging = false;
+                        _snapToNearest();
+                      }
                     }
                     return false;
                   },
-                  child: ListView.builder(
-                    controller: _scrollController,
-                    scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(),
-                    padding: EdgeInsets.symmetric(horizontal: sidePadding),
-                    itemCount: totalCount,
-                    itemBuilder: (context, index) {
-                      final hour = minHour + index;
-                      final isSelected = hour == widget.selectedHour;
-                      return GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          widget.onHourChanged(hour);
-                          _scrollController.animateTo(
-                            _offsetForHour(hour),
-                            duration: const Duration(milliseconds: 260),
-                            curve: Curves.easeOutCubic,
-                          );
-                        },
+                  child: ScrollConfiguration(
+                    behavior: ScrollConfiguration.of(context)
+                        .copyWith(scrollbars: false),
+                    child: ListView.builder(
+                      controller: _scrollController,
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      padding: EdgeInsets.symmetric(horizontal: sidePadding),
+                      itemCount: totalCount,
+                      itemBuilder: (context, index) {
+                        final hour = minHour + index;
+                        final isSelected = hour == widget.selectedHour;
+                        return GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            _lastEmittedHour = hour;
+                            widget.onHourChanged(hour);
+                            _animateToHour(hour);
+                          },
                         child: SizedBox(
                           width: itemWidth,
                           child: Column(
@@ -182,6 +199,7 @@ class _UtcRulerScrubberState extends State<UtcRulerScrubber> {
                         ),
                       );
                     },
+                  ),
                   ),
                 ),
               ),
